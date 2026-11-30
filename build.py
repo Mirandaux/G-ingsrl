@@ -44,17 +44,17 @@ def header(active):
     return f'''<a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="shell">
   <div class="masthead">
-    <a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
+    <a class="masthead-brand" href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
     <nav class="primary-nav" aria-label="Società">{primary}{case_link}</nav>
-    <a class="menu-trigger" href="#navigazione-footer">Menu <span aria-hidden="true"></span></a>
+    <a class="menu-trigger menu-control" href="#navigazione-footer">Menu <span class="menu-icon" aria-hidden="true"></span></a>
   </div>
   <nav class="service-nav" aria-label="Servizi">{services}</nav>
   <dialog class="mobile-dialog" id="menu-mobile" aria-labelledby="titolo-menu">
+    <div class="masthead mobile-dialog-head shell">
+      <h2 class="masthead-brand" id="titolo-menu">Menu</h2>
+      <form method="dialog"><button class="menu-control" type="submit" autofocus>Chiudi <span class="menu-icon close-icon" aria-hidden="true"></span></button></form>
+    </div>
     <div class="mobile-dialog-inner">
-      <div class="mobile-dialog-head">
-        <h2 id="titolo-menu">Menu</h2>
-        <form method="dialog"><button type="submit" autofocus>Chiudi <span aria-hidden="true">×</span></button></form>
-      </div>
       <nav class="mobile-nav" aria-label="Navigazione principale">
         <details{show_services}>
           <summary>Servizi</summary>
