@@ -36,11 +36,19 @@ def logo():
 def header(active):
     primary = ''.join(link(slug, title, active=active) for slug, title in LINKS)
     services = ''.join(link(slug, title, active=active) for slug, (title, _) in SERVIZI.items())
+    case_link = link('casi-studio', 'Risultati ottenuti', 'button', active)
     return f'''<a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="shell">
   <div class="masthead">
     <a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
-    <nav aria-label="Società">{primary}{link('casi-studio', 'Risultati ottenuti', 'button', active)}</nav>
+    <nav class="primary-nav" aria-label="Società">{primary}{case_link}</nav>
+    <details class="mobile-menu">
+      <summary>Menu</summary>
+      <nav class="mobile-nav" aria-label="Menu principale">
+        <div>{primary}{case_link}</div>
+        <div>{services}{link('diagnosi-energetica', 'Diagnosi energetica', active=active)}</div>
+      </nav>
+    </details>
   </div>
   <nav class="service-nav" aria-label="Servizi">{services}</nav>
 </header>'''
@@ -49,7 +57,7 @@ def header(active):
 def footer():
     services = ''.join(link(slug, title) for slug, (title, _) in SERVIZI.items())
     company = ''.join(link(slug, title) for slug, title in [*LINKS, ('casi-studio', 'Risultati ottenuti')])
-    return f'''<footer class="footer shell">
+    return f'''<footer class="footer"><div class="inner">
   <div class="footer-grid">
     <div><a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a><p>Consulenza, progettazione ed Energy Management per la transizione energetica.</p></div>
     <div><h2>Servizi</h2>{services}{link('diagnosi-energetica', 'Diagnosi energetica')}</div>
@@ -57,7 +65,7 @@ def footer():
     <div><h2>Contatti</h2><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:+393476509321">347 6509321</a><p>Via S. Altmann, 9<br>39100 Bolzano (BZ)</p></div>
   </div>
   <div class="legal"><span>P. IVA 03146500214 · REA BZ-236011</span><span>Cap. Soc. € 10.000,00 i.v.</span><span>© G&amp;Ing S.r.l.</span></div>
-</footer>'''
+</div></footer>'''
 
 
 def cards(items, css=''):
@@ -104,24 +112,25 @@ def home():
         ('Progettazione green', 'Efficienza energetica e attenzione all’impatto ambientale.'),
         ('Competenze trasversali', 'Un interlocutore per esigenze tecniche diverse.'),
         ('Supporto tecnico', 'Ti affianchiamo dalla valutazione alla progettazione.'),
-    ], 'hero-cards')
-    hero = f'''<section class="hero shell"><div class="inner">
+    ], 'home-features')
+    hero = f'''<section class="hero shell"><div class="hero-copy">
       <h1>Trasforma il tuo futuro<br class="hero-break"> energetico con noi</h1>
       <p class="lead">Consulenza, progettazione ed Energy Management per migliorare l’efficienza energetica e ridurre l’impatto ambientale.</p>
       {button('contatti', 'Contattaci')}
-      {features}
+      <a class="hero-more" href="#titolo-servizi">Esplora i servizi</a>
     </div></section>'''
     return ''.join([
         hero,
+        f'<div class="inner">{features}</div>',
         section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
                 + cards(DESTINATARI, 'audiences')),
+        home_services(),
         section('Casi studio', '<p>Da una diagnosi energetica industriale alla valutazione di un intervento sulla centrale di aria compressa.</p>'
                 + button('casi-studio', 'Esplora i casi studio'), 'band'),
         section('Conosciamoci', '<p>Due esperti in gestione dell’energia.</p>'
                 + cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
                          ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels')
                 + button('chi-siamo', 'Chi siamo')),
-        home_services(),
         section('Efficienza nella Pubblica Amministrazione',
                 '<p>Affianchiamo gli uffici tecnici nel controllo, nella rendicontazione e nel coordinamento degli interventi di miglioramento energetico.</p>'
                 + button('consulenza', 'Scopri la consulenza')),
@@ -248,7 +257,7 @@ def case_detail():
           <p class="case-source">Fonte: diagnosi energetica industriale volontaria, 13 novembre 2024, pagine PDF 13, 35, 47, 49 e 63–65. Sintesi in forma anonima.</p>
         """ + button('diagnosi-energetica', 'Scopri la diagnosi energetica')),
         section('Interventi attuati e risultati',
-                '<p>Sezione in aggiornamento. Qui riporteremo gli interventi effettivamente realizzati e gli eventuali risultati misurati.</p>', 'soft'),
+                '<p>Sezione in aggiornamento. Qui riporteremo gli interventi effettivamente realizzati e gli eventuali risultati misurati.</p>', 'case-pending'),
         cta('Parliamo della tua diagnosi energetica'),
     ])
 
