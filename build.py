@@ -113,20 +113,50 @@ def home():
         ('Competenze trasversali', 'Un interlocutore per esigenze tecniche diverse.'),
         ('Supporto tecnico', 'Ti affianchiamo dalla valutazione alla progettazione.'),
     ], 'home-features')
-    hero = f'''<section class="hero shell"><div class="hero-copy">
-      <h1>Trasforma il tuo futuro<br class="hero-break"> energetico con noi</h1>
-      <p class="lead">Consulenza, progettazione ed Energy Management per migliorare l’efficienza energetica e ridurre l’impatto ambientale.</p>
-      {button('contatti', 'Contattaci')}
-      <a class="hero-more" href="#titolo-servizi">Esplora i servizi</a>
-    </div></section>'''
+    hero = f'''<section class="hero shell">
+      <div class="hero-copy">
+        <h1>Progettiamo la transizione <em>energetica.</em></h1>
+        <p class="lead">Consulenza, progettazione ed Energy Management per migliorare l’efficienza energetica e ridurre l’impatto ambientale.</p>
+        <div class="hero-actions">
+          <a class="button" href="#titolo-servizi">Esplora i servizi <span aria-hidden="true">↓</span></a>
+          {link('contatti', 'Contattaci', 'hero-more')}
+        </div>
+      </div>
+      <div class="hero-image"><img src="assets/paesaggio.webp" alt="" width="1672" height="941" fetchpriority="high"></div>
+    </section>'''
+    featured_case = f'''<section class="home-case" aria-labelledby="home-case-title">
+      <div class="inner">
+        <div class="home-case-copy">
+          {link('casi-studio', 'Casi studio', 'case-index-link')}
+          <h2 id="home-case-title">Quanto si può risparmiare sull’aria compressa?</h2>
+          <p class="home-case-number"><strong>36.344</strong> <span>kWh/anno</span></p>
+          <p>Il risparmio stimato dalla diagnosi per la sostituzione di due compressori in un sito produttivo.</p>
+          {button('caso-diagnosi-industriale', 'Leggi il caso studio')}
+        </div>
+        <figure class="home-case-chart">
+          <figcaption>Consumo stimato dei compressori interessati</figcaption>
+          <dl>
+            <div>
+              <dt>Due compressori esistenti</dt><dd>242.296 kWh/anno
+                <span class="case-chart-bar" aria-hidden="true"></span>
+              </dd>
+            </div>
+            <div>
+              <dt>Un nuovo compressore</dt><dd>205.952 kWh/anno
+                <span class="case-chart-bar" aria-hidden="true"></span>
+              </dd>
+            </div>
+          </dl>
+        </figure>
+      </div>
+    </section>'''
     return ''.join([
         hero,
         f'<div class="inner">{features}</div>',
         section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
                 + cards(DESTINATARI, 'audiences')),
         home_services(),
-        section('Casi studio', '<p>Da una diagnosi energetica industriale alla valutazione di un intervento sulla centrale di aria compressa.</p>'
-                + button('casi-studio', 'Esplora i casi studio'), 'band'),
+        featured_case,
         section('Conosciamoci', '<p>Due esperti in gestione dell’energia.</p>'
                 + cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
                          ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels')
