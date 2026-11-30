@@ -81,11 +81,22 @@ def cta(title='Parliamo del tuo progetto'):
                    + button('contatti', 'Contattaci'), 'callout')
 
 
-def service_cards():
-    return '<div class="service-grid">' + ''.join(
-        f'<a href="{slug}.html"><h3>{escape(title)}</h3><p>{escape(body)}</p><span aria-hidden="true">→</span></a>'
+def home_services():
+    entries = ''.join(
+        f'''<li><a href="{slug}.html">
+          <div><h3>{escape(title)}</h3><p>{escape(body)}</p></div>
+          <span class="service-arrow" aria-hidden="true"></span>
+        </a></li>'''
         for slug, (title, body) in SERVIZI.items()
-    ) + '</div>'
+    )
+    return f'''<section class="home-services" aria-labelledby="titolo-servizi"><div class="inner">
+      <h2 id="titolo-servizi">I nostri servizi</h2>
+      <div class="service-index">
+        <div class="service-photo"><img src="assets/servizi-fotovoltaico.webp"
+          alt="" width="960" height="1200" loading="lazy" decoding="async"></div>
+        <ul>{entries}</ul>
+      </div>
+    </div></section>'''
 
 
 def home():
@@ -110,7 +121,7 @@ def home():
                 + cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
                          ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels')
                 + button('chi-siamo', 'Chi siamo')),
-        section('I nostri servizi', service_cards(), 'soft'),
+        home_services(),
         section('Efficienza nella Pubblica Amministrazione',
                 '<p>Affianchiamo gli uffici tecnici nel controllo, nella rendicontazione e nel coordinamento degli interventi di miglioramento energetico.</p>'
                 + button('consulenza', 'Scopri la consulenza')),
