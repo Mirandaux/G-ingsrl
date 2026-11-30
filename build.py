@@ -247,6 +247,8 @@ def case_detail():
           <p>Il rapporto propone di misurare i consumi della centrale e di svolgere una campagna di ricerca delle perdite sulla rete di aria compressa. Queste verifiche aiutano a dimensionare l’intervento e a validarne le ipotesi. Il risparmio effettivo si può determinare con misure dopo l’eventuale realizzazione.</p>
           <p class="case-source">Fonte: diagnosi energetica industriale volontaria, 13 novembre 2024, pagine PDF 13, 35, 47, 49 e 63–65. Sintesi in forma anonima.</p>
         """ + button('diagnosi-energetica', 'Scopri la diagnosi energetica')),
+        section('Interventi attuati e risultati',
+                '<p>Sezione in aggiornamento. Qui riporteremo gli interventi effettivamente realizzati e gli eventuali risultati misurati.</p>', 'soft'),
         cta('Parliamo della tua diagnosi energetica'),
     ])
 
