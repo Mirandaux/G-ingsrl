@@ -37,20 +37,33 @@ def header(active):
     primary = ''.join(link(slug, title, active=active) for slug, title in LINKS)
     services = ''.join(link(slug, title, active=active) for slug, (title, _) in SERVIZI.items())
     case_link = link('casi-studio', 'Risultati ottenuti', 'button', active)
+    mobile_pages = ''.join(link(slug, title, active=active) for slug, title in [
+        *LINKS[:2], ('casi-studio', 'Casi studio'), LINKS[2],
+    ])
+    show_services = ' open' if active in SERVIZI or active == 'diagnosi-energetica' else ''
     return f'''<a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="shell">
   <div class="masthead">
     <a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
     <nav class="primary-nav" aria-label="Società">{primary}{case_link}</nav>
-    <details class="mobile-menu">
-      <summary>Menu</summary>
-      <nav class="mobile-nav" aria-label="Menu principale">
-        <div>{primary}{case_link}</div>
-        <div>{services}{link('diagnosi-energetica', 'Diagnosi energetica', active=active)}</div>
-      </nav>
-    </details>
+    <a class="menu-trigger" href="#navigazione-footer">Menu <span aria-hidden="true"></span></a>
   </div>
   <nav class="service-nav" aria-label="Servizi">{services}</nav>
+  <dialog class="mobile-dialog" id="menu-mobile" aria-labelledby="titolo-menu">
+    <div class="mobile-dialog-inner">
+      <div class="mobile-dialog-head">
+        <h2 id="titolo-menu">Menu</h2>
+        <form method="dialog"><button type="submit" autofocus>Chiudi <span aria-hidden="true">×</span></button></form>
+      </div>
+      <nav class="mobile-nav" aria-label="Navigazione principale">
+        <details{show_services}>
+          <summary>Servizi</summary>
+          <div class="mobile-services">{services}{link('diagnosi-energetica', 'Diagnosi energetica', active=active)}</div>
+        </details>
+        {mobile_pages}
+      </nav>
+    </div>
+  </dialog>
 </header>'''
 
 
@@ -58,7 +71,7 @@ def footer():
     services = ''.join(link(slug, title) for slug, (title, _) in SERVIZI.items())
     company = ''.join(link(slug, title) for slug, title in [*LINKS, ('casi-studio', 'Risultati ottenuti')])
     return f'''<footer class="footer"><div class="inner">
-  <div class="footer-grid">
+  <div class="footer-grid" id="navigazione-footer" tabindex="-1">
     <div><a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a><p>Consulenza, progettazione ed Energy Management per la transizione energetica.</p></div>
     <div><h2>Servizi</h2>{services}{link('diagnosi-energetica', 'Diagnosi energetica')}</div>
     <div><h2>G&amp;Ing S.r.l.</h2>{company}</div>
@@ -333,6 +346,7 @@ def write_page(slug, title, body):
   <meta name="theme-color" content="#3d5d60">
   <title>{escape(title)}</title>
   <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/mobile-menu.js" defer></script>
 </head>
 <body>
 {header(slug)}
