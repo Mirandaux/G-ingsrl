@@ -210,3 +210,36 @@ details p { padding-bottom: .35rem; }
 @media (max-width: 365px) {
   .footer-grid { grid-template-columns: 1fr; }
 }
+
+.case-comparison {
+  width: min(100%, 38rem);
+  margin-block: 1.75rem 1rem;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.case-comparison caption {
+  text-align: start;
+  font-weight: 700;
+  margin-bottom: .65rem;
+}
+.case-comparison th, .case-comparison td {
+  padding: .6rem .45rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.case-comparison :is(th, td):last-child { text-align: end; white-space: nowrap; }
+.case-estimates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem 1.75rem;
+  margin: 1.75rem 0;
+}
+.case-estimates > div { border-top: 1px solid #adc3c3; padding-top: .75rem; }
+.case-estimates dd {
+  margin: .15rem 0 0;
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.case-source { margin-top: 1.45rem; font-size: .9rem; }

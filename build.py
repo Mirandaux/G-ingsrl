@@ -115,7 +115,7 @@ def home():
         hero,
         section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
                 + cards(DESTINATARI, 'audiences')),
-        section('I nostri risultati', '<p>Scopri come una diagnosi energetica aiuta a valutare gli interventi in un sito produttivo.</p>'
+        section('Casi studio', '<p>Da una diagnosi energetica industriale alla valutazione di un intervento sulla centrale di aria compressa.</p>'
                 + button('casi-studio', 'Esplora i casi studio'), 'band'),
         section('Conosciamoci', '<p>Due esperti in gestione dell’energia.</p>'
                 + cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
@@ -199,7 +199,7 @@ def cases():
     return ''.join([
         intro('Casi studio', 'Esempi del nostro metodo di lavoro, dall’analisi dei consumi alla valutazione delle opportunità.'),
         section('Diagnosi energetica in un sito produttivo',
-                '<p>Un esempio di analisi dei consumi industriali e di valutazione di un intervento sui compressori.</p>'
+                '<p>Come una diagnosi del 2024 ha individuato nella centrale di aria compressa un’opportunità di risparmio e ha stimato costi e tempi di ritorno dell’intervento.</p>'
                 + button('caso-diagnosi-industriale', 'Leggi il caso studio'), 'soft'),
         section('Domande frequenti', '''<div class="faq">
           <details><summary>A chi si rivolge la diagnosi energetica?</summary><p>Ad aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p></details>
@@ -213,12 +213,41 @@ def cases():
 def case_detail():
     return ''.join([
         intro('Diagnosi energetica in un sito produttivo',
-              'Un esempio industriale del 2024, presentato in forma anonima.', link('casi-studio', '← Torna ai casi studio')),
-        section('Obiettivo', '<p>Capire come si distribuiscono i consumi del sito e individuare interventi da valutare.</p>'),
-        section('Metodo di analisi', cards(METODO, 'panels'), 'soft'),
-        section('Intervento valutato', '<p>Il rapporto esamina la sostituzione dei compressori e stima l’investimento, il risparmio atteso e il tempo di ritorno in base alle condizioni considerate.</p>'),
-        section('Esito della valutazione', '<p>La relazione fornisce una base per confrontare le opportunità. I benefici riportati nell’analisi sono stime di progetto. La verifica dei risparmi richiede misure dopo la realizzazione.</p>', 'band'),
-        cta(),
+              'Dalle curve di carico alla valutazione di un intervento sulla centrale di aria compressa.',
+              link('casi-studio', '← Torna ai casi studio')),
+        section('Il contesto', """
+          <p>Nel 2024 un sito produttivo ha svolto una diagnosi energetica volontaria per capire dove si concentravano i consumi e quali interventi meritavano un approfondimento. L’analisi ha utilizzato i dati di consumo 2021–2023 e ha preso il 2023 come anno di riferimento per la valutazione.</p>
+        """),
+        section('Come è stata condotta l’analisi', cards([
+            ('Raccolta dei dati', 'La diagnosi ha incrociato le bollette di elettricità e gas, le curve di carico disponibili, le potenze dei macchinari e gli orari raccolti con il responsabile tecnico.'),
+            ('Lettura delle curve di carico', 'Le curve hanno evidenziato un assorbimento anche fuori dagli orari di produzione, legato in parte ai compressori e al raffreddamento delle apparecchiature. Il profilo orario annuale è stato ricostruito usando i dati disponibili.'),
+            ('Verifica del modello', 'Il modello ha stimato i consumi per uso finale, in assenza di misure dirette sui singoli impianti. Il consumo elettrico annuo calcolato è risultato del 4,6% inferiore al valore di riferimento del rapporto.'),
+        ], 'panels'), 'soft'),
+        section('L’intervento proposto', """
+          <p>La diagnosi ha valutato la sostituzione di due compressori esistenti con una sola unità. Per stimare il beneficio, il rapporto ha ipotizzato una riduzione del 15% sui consumi dei due compressori interessati.</p>
+          <table class="case-comparison">
+            <caption>Consumo elettrico annuo stimato delle unità interessate</caption>
+            <thead><tr><th scope="col">Scenario</th><th scope="col">kWh/anno</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Due compressori esistenti</th><td>242.296</td></tr>
+              <tr><th scope="row">Un nuovo compressore</th><td>205.952</td></tr>
+            </tbody>
+          </table>
+          <p>La differenza è di 36.344 kWh/anno, pari a circa il 3,8% del consumo stimato dell’intera centrale di aria compressa.</p>
+        """),
+        section('La simulazione economica', """
+          <dl class="case-estimates">
+            <div><dt>Investimento previsto</dt><dd>52.500 €</dd></div>
+            <div><dt>Risparmio annuo stimato</dt><dd>8.359 €</dd></div>
+            <div><dt>Tempo di ritorno semplice</dt><dd>6,3 anni</dd></div>
+          </dl>
+          <p>La simulazione include l’installazione, usa il costo elettrico storico di 0,23 €/kWh e assume incentivi pari a zero. I valori si riferiscono allo scenario studiato nel 2024.</p>
+        """, 'band'),
+        section('Cosa verificare prima di investire', """
+          <p>Il rapporto propone di misurare i consumi della centrale e di svolgere una campagna di ricerca delle perdite sulla rete di aria compressa. Queste verifiche aiutano a dimensionare l’intervento e a validarne le ipotesi. Il risparmio effettivo si può determinare con misure dopo l’eventuale realizzazione.</p>
+          <p class="case-source">Fonte: diagnosi energetica industriale volontaria, 13 novembre 2024, pagine PDF 13, 35, 47, 49 e 63–65. Sintesi in forma anonima.</p>
+        """ + button('diagnosi-energetica', 'Scopri la diagnosi energetica')),
+        cta('Parliamo della tua diagnosi energetica'),
     ])
 
 
