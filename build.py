@@ -1,0 +1,286 @@
+"""Genera il sito statico in dist/ usando la libreria standard di Python."""
+
+from html import escape
+from pathlib import Path
+from shutil import copytree
+from urllib.parse import urlencode, quote
+
+from contenuti import DESTINATARI, METODO, PAGINE, RINNOVABILI, SERVIZI
+
+ROOT = Path(__file__).resolve().parent
+DIST = ROOT / 'dist'
+EMAIL = 'info@g-ingsrl.com'
+LINKS = [('chi-siamo', 'Chi siamo'), ('sostenibilita', 'Sostenibilità'), ('contatti', 'Contatti')]
+SITE = 'G&Ing · Green Engineering'
+
+
+def link(slug, label, css='', active=None):
+    path = f'{slug}.html' if slug else 'index.html'
+    current = ' aria-current="page"' if slug == active else ''
+    return f'<a class="{css}" href="{path}"{current}>{escape(label)}</a>'
+
+
+def button(slug, label):
+    return link(slug, label, 'button')
+
+
+def mail(subject, body=''):
+    query = urlencode({'subject': subject, 'body': body}, quote_via=quote)
+    return escape(f'mailto:{EMAIL}?{query}', quote=True)
+
+
+def logo():
+    return '<img src="assets/logo.webp" width="740" height="192" alt="G&amp;Ing S.r.l. Green Engineering">'
+
+
+def header(active):
+    primary = ''.join(link(slug, title, active=active) for slug, title in LINKS)
+    services = ''.join(link(slug, title, active=active) for slug, (title, _) in SERVIZI.items())
+    return f'''<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="shell">
+  <div class="masthead">
+    <a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
+    <nav aria-label="Società">{primary}{link('casi-studio', 'Risultati ottenuti', 'button', active)}</nav>
+  </div>
+  <nav class="service-nav" aria-label="Servizi">{services}</nav>
+</header>'''
+
+
+def footer():
+    services = ''.join(link(slug, title) for slug, (title, _) in SERVIZI.items())
+    company = ''.join(link(slug, title) for slug, title in [*LINKS, ('casi-studio', 'Risultati ottenuti')])
+    return f'''<footer class="footer shell">
+  <div class="footer-grid">
+    <div><a href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a><p>Consulenza, progettazione ed Energy Management per la transizione energetica.</p></div>
+    <div><h2>Servizi</h2>{services}{link('diagnosi-energetica', 'Diagnosi energetica')}</div>
+    <div><h2>G&amp;Ing S.r.l.</h2>{company}</div>
+    <div><h2>Contatti</h2><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:+393476509321">347 6509321</a><p>Via S. Altmann, 9<br>39100 Bolzano (BZ)</p></div>
+  </div>
+  <div class="legal"><span>P. IVA 03146500214 · REA BZ-236011</span><span>Cap. Soc. € 10.000,00 i.v.</span><span>© G&amp;Ing S.r.l.</span></div>
+</footer>'''
+
+
+def cards(items, css=''):
+    entries = ''.join(f'<div><h3>{escape(title)}</h3><p>{escape(body)}</p></div>' for title, body in items)
+    return f'<div class="cards {css}">{entries}</div>'
+
+
+def section(title, body, css='', section_id=''):
+    attr = f' id="{section_id}"' if section_id else ''
+    return f'<section class="section {css}"{attr}><div class="inner"><h2>{escape(title)}</h2>{body}</div></section>'
+
+
+def intro(title, desc, action=''):
+    return f'''<section class="intro shell"><div class="inner">
+      <h1>{escape(title)}</h1><p class="lead">{escape(desc)}</p>{action}
+    </div></section>'''
+
+
+def cta(title='Parliamo del tuo progetto'):
+    return section(title, '<p>Descrivici il contesto, il servizio che ti interessa e gli obiettivi dell’intervento.</p>'
+                   + button('contatti', 'Contattaci'), 'callout')
+
+
+def service_cards():
+    return '<div class="service-grid">' + ''.join(
+        f'<a href="{slug}.html"><h3>{escape(title)}</h3><p>{escape(body)}</p><span aria-hidden="true">→</span></a>'
+        for slug, (title, body) in SERVIZI.items()
+    ) + '</div>'
+
+
+def home():
+    features = cards([
+        ('Progettazione green', 'Efficienza energetica e attenzione all’impatto ambientale.'),
+        ('Competenze trasversali', 'Un interlocutore per esigenze tecniche diverse.'),
+        ('Supporto tecnico', 'Ti affianchiamo dalla valutazione alla progettazione.'),
+    ], 'hero-cards')
+    hero = f'''<section class="hero shell"><div class="inner">
+      <h1>Trasforma il tuo futuro<br class="hero-break"> energetico con noi</h1>
+      <p class="lead">Consulenza, progettazione ed Energy Management per migliorare l’efficienza energetica e ridurre l’impatto ambientale.</p>
+      {button('contatti', 'Contattaci')}
+      {features}
+    </div></section>'''
+    return ''.join([
+        hero,
+        section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
+                + cards(DESTINATARI, 'audiences')),
+        section('I nostri risultati', '<p>Scopri come una diagnosi energetica aiuta a valutare gli interventi in un sito produttivo.</p>'
+                + button('casi-studio', 'Esplora i casi studio'), 'band'),
+        section('Conosciamoci', '<p>Due esperti in gestione dell’energia.</p>'
+                + cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
+                         ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels')
+                + button('chi-siamo', 'Chi siamo')),
+        section('I nostri servizi', service_cards(), 'soft'),
+        section('Efficienza nella Pubblica Amministrazione',
+                '<p>Affianchiamo gli uffici tecnici nel controllo, nella rendicontazione e nel coordinamento degli interventi di miglioramento energetico.</p>'
+                + button('consulenza', 'Scopri la consulenza')),
+        section('Diagnosi energetica', '<p>Analisi dei consumi per aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p>'
+                + button('diagnosi-energetica', 'Scopri la diagnosi energetica'), 'band'),
+        cta(),
+    ])
+
+
+def diagnosi():
+    return ''.join([
+        intro('Diagnosi energetica', 'Comprendi i consumi e valuta le priorità di intervento.',
+              button('contatti', 'Parliamo della tua diagnosi energetica')),
+        section('A chi si rivolge',
+                '<p>La diagnosi si rivolge ad aziende, edifici del terziario, grandi edifici con uffici e Pubblica Amministrazione. Analizziamo consumi, impianti e modalità di funzionamento per orientare le scelte di intervento.</p>'),
+        section('Come lavoriamo', cards(METODO, 'panels'), 'soft'),
+        section('Cosa ricevi', cards([
+            ('Quadro dei consumi e dei costi', 'Una lettura di come viene utilizzata l’energia e delle voci che incidono maggiormente.'),
+            ('Grafici e indicatori', 'Andamenti, distribuzione dei consumi e relazioni con l’attività svolta.'),
+            ('Valutazione degli interventi', 'Investimento, risparmio atteso e tempo di ritorno, con ipotesi e limiti della stima.'),
+            ('Indicazioni sul monitoraggio', 'I dati da raccogliere per approfondire o seguire i consumi nel tempo.'),
+        ], 'panels')),
+        section('Un esempio industriale', '<p>Scopri come si passa dai dati di consumo alla valutazione tecnico-economica di un possibile intervento.</p>'
+                + button('caso-diagnosi-industriale', 'Leggi l’esempio'), 'band'),
+        cta('Parliamo della tua diagnosi energetica'),
+    ])
+
+
+def about():
+    return ''.join([
+        intro('Chi siamo', 'Una società di consulenza e progettazione per la sostenibilità e la transizione energetica.',
+              '<a class="button" href="#team">Conosci il team</a>'),
+        section('Conosciamoci', cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
+                   ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels'), section_id='team'),
+        section('I nostri punti di forza', cards([
+            ('Gestione dell’energia', 'Integriamo analisi dei consumi e progettazione nelle valutazioni tecniche.'),
+            ('Coordinamento tecnico', 'Affianchiamo i committenti nello sviluppo dei progetti e nel controllo dei lavori.'),
+            ('Competenze trasversali', 'Coinvolgiamo le competenze necessarie in base alle caratteristiche dell’incarico.'),
+        ]), 'soft'),
+        section('Progettazione green', '<p>Consideriamo fabbisogni, impianti e fonti rinnovabili per contenere l’impatto degli interventi.</p>'
+                + button('sostenibilita', 'Come lavoriamo')),
+        cta(),
+    ])
+
+
+def sustainability():
+    return ''.join([
+        intro('Sostenibilità', 'Le scelte con cui riduciamo l’impatto ambientale del nostro lavoro.'),
+        section('Come lavoriamo', cards([
+            ('Lavoro da remoto', 'Organizziamo il lavoro da remoto per ridurre gli spostamenti quotidiani.'),
+            ('Documentazione digitale', 'Condividiamo i documenti in digitale e usiamo la carta dove serve, per esempio in cantiere.'),
+            ('Efficienza energetica', 'Valutiamo fabbisogni e modalità di utilizzo per individuare dove intervenire.'),
+            ('Fonti rinnovabili', 'Consideriamo il loro contributo quando progettiamo edifici e impianti.'),
+        ], 'panels')),
+        cta(),
+    ])
+
+
+def contact():
+    body = 'Buongiorno,\n\nOrganizzazione o nominativo:\nServizio di interesse:\nLocalità e tipo di edificio o impianto:\nObiettivo e informazioni disponibili:\nRecapito:\n'
+    return f'''<section class="contact-intro shell"><div class="inner contact-grid">
+      <div><h1>Contattaci</h1><p class="lead">Raccontaci di cosa hai bisogno. Valuteremo con te come impostare il progetto.</p>
+      <h2>Cosa scriverci</h2><p>Indica il servizio, la località, il tipo di edificio o impianto e il tuo obiettivo. Se disponibili, aggiungi una breve descrizione dei consumi o degli elaborati tecnici.</p>
+      <p>Ti ricontatteremo per chiarire il contesto, concordare eventuali documenti e definire il prossimo passo.</p>
+      <a class="button" href="{mail('Richiesta informazioni – G&Ing', body)}">Prepara un’e-mail</a></div>
+      <img src="assets/logo-verticale.webp" width="592" height="613" alt="G&amp;Ing S.r.l. Green Engineering">
+    </div></section>
+    <section class="contact-band"><div class="contact-card">
+      <h2>Dove ci trovi</h2><p>Lavoriamo da remoto. Per nuove richieste preferiamo l’e-mail.</p>
+      <div class="contact-links"><a href="mailto:{EMAIL}">{EMAIL}</a><a href="tel:+393476509321">347 6509321</a></div>
+    </div></section>'''
+
+
+def cases():
+    return ''.join([
+        intro('Casi studio', 'Esempi del nostro metodo di lavoro, dall’analisi dei consumi alla valutazione delle opportunità.'),
+        section('Diagnosi energetica in un sito produttivo',
+                '<p>Un esempio di analisi dei consumi industriali e di valutazione di un intervento sui compressori.</p>'
+                + button('caso-diagnosi-industriale', 'Leggi il caso studio'), 'soft'),
+        section('Domande frequenti', '''<div class="faq">
+          <details><summary>A chi si rivolge la diagnosi energetica?</summary><p>Ad aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p></details>
+          <details><summary>Quali informazioni sono utili per iniziare?</summary><p>Indica la località, il contesto dell’intervento, il servizio di interesse e l’obiettivo. Puoi aggiungere le informazioni che hai già a disposizione.</p></details>
+          <details><summary>Come si leggono i risparmi di un intervento proposto?</summary><p>In fase di valutazione, i risparmi sono stime basate su ipotesi tecniche ed economiche. I risultati effettivi richiedono verifiche successive all’intervento.</p></details>
+        </div>'''),
+        cta(),
+    ])
+
+
+def case_detail():
+    return ''.join([
+        intro('Diagnosi energetica in un sito produttivo',
+              'Un esempio industriale del 2024, presentato in forma anonima.', link('casi-studio', '← Torna ai casi studio')),
+        section('Obiettivo', '<p>Capire come si distribuiscono i consumi del sito e individuare interventi da valutare.</p>'),
+        section('Metodo di analisi', cards(METODO, 'panels'), 'soft'),
+        section('Intervento valutato', '<p>Il rapporto esamina la sostituzione dei compressori e stima l’investimento, il risparmio atteso e il tempo di ritorno in base alle condizioni considerate.</p>'),
+        section('Esito della valutazione', '<p>La relazione fornisce una base per confrontare le opportunità. I benefici riportati nell’analisi sono stime di progetto. La verifica dei risparmi richiede misure dopo la realizzazione.</p>', 'band'),
+        cta(),
+    ])
+
+
+def service(slug):
+    title, desc = SERVIZI[slug]
+    actions = {
+        'consulenza': button('diagnosi-energetica', 'Approfondisci la diagnosi energetica'),
+        'progettazione': button('casi-studio', 'Esplora i progetti'),
+        'energy-management': button('diagnosi-energetica', 'Scopri la diagnosi energetica'),
+    }
+    if slug == 'consulenza':
+        return ''.join([
+            intro('Consulenze strategiche', desc, actions[slug]),
+            section('Per chi lavoriamo', cards(DESTINATARI, 'panels')),
+            section('Supporto tecnico alla Pubblica Amministrazione',
+                    '<p>Affianchiamo gli uffici tecnici e il RUP nelle attività di valutazione, coordinamento e rendicontazione previste dall’incarico.</p>', 'soft'),
+            section('Diagnosi energetica', '<p>Analizziamo i consumi di aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p>' + actions[slug]),
+            cta(),
+        ])
+
+    sections = [intro(title, desc, actions.get(slug, ''))]
+    sections.extend(section(heading, cards(items, 'panels'), 'soft' if i % 2 else '')
+                    for i, (heading, items) in enumerate(PAGINE[slug]))
+    if slug == 'energy-management':
+        entries = ''.join(f'<details><summary>{escape(name)}</summary><p>{escape(body)}</p></details>' for name, body in RINNOVABILI)
+        sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>', 'soft'))
+    if slug == 'direzione-dei-lavori':
+        sections.append(section('Documentare il cantiere', '<p>Le riprese aeree possono integrare la documentazione delle diverse fasi dei lavori.</p>'
+                                + button('rilievi-drone', 'Scopri i rilievi tramite drone'), 'soft'))
+    sections.append(cta('Chiedi informazioni sui video' if slug == 'formazione' else 'Parliamo del tuo progetto'))
+    return ''.join(sections)
+
+
+def write_page(slug, title, body):
+    doc = f'''<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="G&amp;Ing. Consulenza, progettazione ed Energy Management per la transizione energetica.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#3d5d60">
+  <title>{escape(title)}</title>
+  <link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+{header(slug)}
+<main id="contenuto">{body}</main>
+{footer()}
+</body>
+</html>
+'''
+    path = DIST / (f'{slug}.html' if slug else 'index.html')
+    path.write_text(doc, encoding='utf-8')
+
+
+def main():
+    DIST.mkdir(exist_ok=True)
+    copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True)
+    write_page('', SITE, home())
+    pages = {
+        'chi-siamo': ('Chi siamo', about),
+        'sostenibilita': ('Sostenibilità', sustainability),
+        'contatti': ('Contatti', contact),
+        'diagnosi-energetica': ('Diagnosi energetica', diagnosi),
+        'casi-studio': ('Casi studio', cases),
+        'caso-diagnosi-industriale': ('Diagnosi energetica in un sito produttivo', case_detail),
+    }
+    for slug, (title, render) in pages.items():
+        write_page(slug, f'{title} | {SITE}', render())
+    for slug, (title, _) in SERVIZI.items():
+        write_page(slug, f'{title} | {SITE}', service(slug))
+
+
+if __name__ == '__main__':
+    main()
