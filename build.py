@@ -113,7 +113,7 @@ def home():
         ('Competenze trasversali', 'Un interlocutore per esigenze tecniche diverse.'),
         ('Supporto tecnico', 'Ti affianchiamo dalla valutazione alla progettazione.'),
     ], 'home-features')
-    hero = f'''<section class="hero shell">
+    hero = f'''<section class="hero">
       <div class="hero-copy">
         <h1>Progettiamo la transizione <em>energetica.</em></h1>
         <p class="lead">Consulenza, progettazione ed Energy Management per migliorare l’efficienza energetica e ridurre l’impatto ambientale.</p>
