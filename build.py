@@ -34,33 +34,30 @@ def logo():
 
 
 def header(active):
-    primary = ''.join(link(slug, title, active=active) for slug, title in LINKS)
-    services = ''.join(link(slug, title, active=active) for slug, (title, _) in SERVIZI.items())
-    case_link = link('casi-studio', 'Risultati ottenuti', 'button', active)
-    mobile_pages = ''.join(link(slug, title, active=active) for slug, title in [
-        *LINKS[:2], ('casi-studio', 'Casi studio'), LINKS[2],
+    pages = ''.join(link(slug, title, active=active) for slug, title in [
+        *LINKS[:2], ('casi-studio', 'Risultati ottenuti'), LINKS[2],
     ])
-    show_services = ' open' if active in SERVIZI or active == 'diagnosi-energetica' else ''
+    services = ''.join(link(slug, title, active=active) for slug, (title, _) in SERVIZI.items())
+    services += link('diagnosi-energetica', 'Diagnosi energetica', active=active)
     return f'''<a class="skip" href="#contenuto">Vai al contenuto</a>
 <header class="shell">
   <div class="masthead">
     <a class="masthead-brand" href="index.html" aria-label="G&amp;Ing, homepage">{logo()}</a>
-    <nav class="primary-nav" aria-label="Società">{primary}{case_link}</nav>
-    <a class="menu-trigger menu-control" href="#navigazione-footer">Menu <span class="menu-icon" aria-hidden="true"></span></a>
+    <nav class="primary-nav" aria-label="Società"><details class="dropdown"><summary>Servizi</summary><div>{services}</div></details>{pages}</nav>
+    <div class="dock"><a class="shortcut" href="#navigazione-footer">Servizi</a><a class="menu-trigger menu-control" href="#navigazione-footer">Menu <span class="menu-icon" aria-hidden="true"></span></a></div>
   </div>
-  <nav class="service-nav" aria-label="Servizi">{services}</nav>
   <dialog class="mobile-dialog" id="menu-mobile" aria-labelledby="titolo-menu">
-    <div class="masthead mobile-dialog-head shell">
-      <h2 class="masthead-brand" id="titolo-menu">Menu</h2>
+    <div class="mobile-dialog-head">
+      <h2 id="titolo-menu">Navigazione</h2>
       <form method="dialog"><button class="menu-control" type="submit" autofocus>Chiudi <span class="menu-icon close-icon" aria-hidden="true"></span></button></form>
     </div>
     <div class="mobile-dialog-inner">
       <nav class="mobile-nav" aria-label="Navigazione principale">
-        <details{show_services}>
+        <details>
           <summary>Servizi</summary>
-          <div class="mobile-services">{services}{link('diagnosi-energetica', 'Diagnosi energetica', active=active)}</div>
+          <div class="mobile-services">{services}</div>
         </details>
-        {mobile_pages}
+        {pages}
       </nav>
     </div>
   </dialog>
@@ -135,6 +132,7 @@ def home():
           {link('contatti', 'Contattaci', 'hero-more')}
         </div>
       </div>
+      <div class="feature-wrap">{features}</div>
       <div class="hero-image"><img src="assets/paesaggio.webp" alt="" width="1672" height="941" fetchpriority="high"></div>
     </section>'''
     featured_case = f'''<section class="home-case" aria-labelledby="home-case-title">
@@ -165,7 +163,6 @@ def home():
     </section>'''
     return ''.join([
         hero,
-        f'<div class="inner">{features}</div>',
         section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
                 + cards(DESTINATARI, 'audiences')),
         home_services(),
@@ -305,26 +302,69 @@ def case_detail():
     ])
 
 
-def service(slug):
-    title, desc = SERVIZI[slug]
-    actions = {
-        'consulenza': button('diagnosi-energetica', 'Approfondisci la diagnosi energetica'),
-        'progettazione': button('casi-studio', 'Esplora i progetti'),
-        'energy-management': button('diagnosi-energetica', 'Scopri la diagnosi energetica'),
-    }
-    if slug == 'consulenza':
-        return ''.join([
-            intro('Consulenze strategiche', desc, actions[slug]),
-            section('Per chi lavoriamo', cards(DESTINATARI, 'panels')),
-            section('Supporto tecnico alla Pubblica Amministrazione',
-                    '<p>Affianchiamo gli uffici tecnici e il RUP nelle attività di valutazione, coordinamento e rendicontazione previste dall’incarico.</p>', 'soft'),
-            section('Diagnosi energetica', '<p>Analizziamo i consumi di aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p>' + actions[slug]),
-            cta(),
-        ])
+SERVICE_TITLES = {
+    'consulenza': 'Consulenza energetica per edifici e impianti',
+    'progettazione': 'Progettazione di edifici e impianti efficienti',
+    'direzione-dei-lavori': 'Direzione dei lavori e verifiche in cantiere',
+    'energy-management': 'Energy Management e monitoraggio dei consumi',
+    'formazione': 'Formazione per esperti in gestione dell’energia',
+    'rilievi-drone': 'Rilievi tramite drone per i cantieri',
+}
 
-    sections = [intro(title, desc, actions.get(slug, ''))]
-    sections.extend(section(heading, cards(items, 'panels'), 'soft' if i % 2 else '')
-                    for i, (heading, items) in enumerate(PAGINE[slug]))
+
+def service(slug):
+    sections = [intro(SERVICE_TITLES[slug], SERVIZI[slug][1])]
+    if slug == 'consulenza':
+        sections.append(section('Da dove partire?', f"""
+        <div class="faq">
+          <details open><summary>La bolletta è aumentata. Consumo di più?</summary>
+          <p>Confronta i kWh di due periodi di pari durata e il costo medio per kWh. Se i consumi sono stabili, verifica le condizioni di fornitura prima di valutare un intervento sugli impianti.</p></details>
+          <details><summary>Devo scegliere tra più interventi</summary>
+          <p>Metti a confronto investimento, risparmio annuo atteso e tempi di fermo. Una diagnosi aiuta a stimare il contributo di ciascun impianto ai consumi.</p>
+          {link('diagnosi-energetica', 'Come funziona la diagnosi energetica')}</details>
+          <details><summary>Seguo un progetto per un ente pubblico</summary>
+          <p>Affianchiamo gli uffici tecnici e il RUP nelle attività di valutazione, coordinamento e rendicontazione previste dall’incarico.</p></details>
+        </div>"""))
+        sections.append(section('Per chi lavoriamo', cards(DESTINATARI, 'panels'), 'soft'))
+    elif slug == 'progettazione':
+        sections.append(section('Nuova costruzione o riqualificazione?', """
+        <table class="comparison"><thead><tr><th>Nuova costruzione</th><th>Riqualificazione</th></tr></thead>
+        <tbody><tr><td>Studiamo orientamento, ombre e destinazione degli spazi.</td><td>Partiamo dai consumi storici e dai vincoli dell’edificio esistente.</td></tr>
+        <tr><td>Dimensioniamo insieme involucro e impianti in base al fabbisogno previsto.</td><td>Valutiamo come l’isolamento modifica la potenza richiesta al nuovo impianto.</td></tr></tbody></table>"""))
+        for heading, items in PAGINE[slug]:
+            sections.append(section(heading, cards(items, 'panels'), 'soft'))
+    elif slug == 'direzione-dei-lavori':
+        sections.append(section('Le verifiche nelle fasi del cantiere', """
+        <ol class="phases">
+          <li><h3>Prima della posa</h3><p>Confrontiamo le schede dei materiali con le specifiche di progetto e individuiamo i punti da controllare prima che vengano coperti.</p></li>
+          <li><h3>Durante i lavori</h3><p>Verifichiamo la posa in opera. Per esempio, controlliamo la continuità dell’isolamento nei raccordi tra pareti e serramenti.</p></li>
+          <li><h3>Alla consegna</h3><p>Verifichiamo le correzioni richieste e confrontiamo la documentazione finale con quanto realizzato.</p></li>
+        </ol><p>Quando l’incarico comprende la contabilità dei lavori, rileviamo le quantità eseguite e documentiamo lo stato di avanzamento.</p>"""))
+    elif slug == 'formazione':
+        sections.append(section('Esercitazione · Due compressori da sostituire', f"""
+        <p>Un’azienda valuta la sostituzione di due compressori. Come distingueresti il risparmio dovuto alle nuove macchine da quello legato a un calo della produzione?</p>
+        <div class="faq"><details><summary>Confronta la tua risposta</summary>
+        <p>Misura i kWh assorbiti per metro cubo di aria erogata a parità di pressione. Confronta periodi con profili di carico simili e verifica se sono cambiate le perdite della rete.</p>
+        <p>Nel caso industriale il risparmio stimato è di 36.344 kWh all’anno. Quali misure raccoglieresti per verificarlo?</p></details></div>
+        {button('caso-diagnosi-industriale', 'Esamina il caso industriale')}"""))
+    elif slug == 'rilievi-drone':
+        request = mail('Richiesta di rilievo con drone', 'Località e area interessata: \nObiettivo delle riprese: \nPeriodo e vincoli di accesso: ')
+        sections.append(section('Come richiedere un rilievo', f"""
+        <p>Per documentare l’avanzamento dei lavori, indica le fasi da confrontare. Per osservare una copertura, specifica le zone che richiedono immagini di dettaglio.</p>
+        <ul><li>Indirizzo e area interessata, con una planimetria se disponibile</li>
+        <li>Obiettivo delle riprese e punti di osservazione</li>
+        <li>Periodo previsto e vincoli di accesso al cantiere</li></ul>
+        <p>La fattibilità del volo dipende dalla zona e dalle condizioni operative.</p>
+        <a class="button" href="{request}">Prepara la richiesta via email</a>"""))
+        return ''.join(sections)
+    elif slug == 'energy-management':
+        sections.append(section('Quanta energia serve per produrre un pezzo?', """
+        <p>Esempio di calcolo per due mesi di produzione omogenea.</p>
+        <div class="metrics"><div>Gennaio<h3>2 kWh/pezzo</h3>10.000 kWh per 5.000 pezzi</div>
+        <div>Febbraio<h3>1,8 kWh/pezzo</h3>10.800 kWh per 6.000 pezzi</div></div>
+        <p>Il consumo totale cresce dell’8%, mentre quello per pezzo scende del 10%. Prima di attribuire il miglioramento a un intervento, verifica i turni, le ore di fermo e il carico delle macchine.</p>"""))
+        for heading, items in PAGINE[slug]:
+            sections.append(section(heading, cards(items, 'panels')))
     if slug == 'energy-management':
         entries = ''.join(f'<details><summary>{escape(name)}</summary><p>{escape(body)}</p></details>' for name, body in RINNOVABILI)
         sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>', 'soft'))
@@ -336,12 +376,15 @@ def service(slug):
 
 
 def write_page(slug, title, body):
+    description = SERVIZI[slug][1] if slug in SERVIZI else (
+        'Analisi dei consumi di edifici e siti produttivi per definire le priorità di intervento e stimare i risparmi.' if slug == 'diagnosi-energetica'
+        else 'G&Ing. Consulenza, progettazione ed Energy Management per la transizione energetica.')
     doc = f'''<!doctype html>
 <html lang="it">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="G&amp;Ing. Consulenza, progettazione ed Energy Management per la transizione energetica.">
+  <meta name="description" content="{escape(description)}">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#3d5d60">
   <title>{escape(title)}</title>
@@ -374,7 +417,7 @@ def main():
     for slug, (title, render) in pages.items():
         write_page(slug, f'{title} | {SITE}', render())
     for slug, (title, _) in SERVIZI.items():
-        write_page(slug, f'{title} | {SITE}', service(slug))
+        write_page(slug, f'{SERVICE_TITLES[slug]} | {SITE}', service(slug))
 
 
 if __name__ == '__main__':

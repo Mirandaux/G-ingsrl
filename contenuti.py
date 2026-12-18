@@ -5,8 +5,8 @@ SERVIZI = {
     'progettazione': ('Progettazione', 'Progettiamo edifici e impianti con attenzione all’efficienza energetica e alle fonti rinnovabili.'),
     'direzione-dei-lavori': ('Direzione dei lavori', 'Coordiniamo e controlliamo i lavori in cantiere secondo le attività previste dall’incarico.'),
     'energy-management': ('Energy Management', 'Analisi dei consumi, monitoraggio energetico e supporto tecnico e amministrativo.'),
-    'formazione': ('Formazione', 'Approfondimenti per esperti in gestione dell’energia.'),
-    'rilievi-drone': ('Rilievi tramite drone', 'Riprese aeree e documentazione a supporto dei rilievi e del monitoraggio dei cantieri.'),
+    'formazione': ('Formazione', 'Esercitazioni per esperti in gestione dell’energia sulla misura dei risparmi e sui consumi degli impianti di aria compressa.'),
+    'rilievi-drone': ('Rilievi tramite drone', 'Come richiedere riprese aeree di coperture e cantieri e quali informazioni fornire per documentare le fasi dei lavori.'),
 }
 
 DESTINATARI = [
