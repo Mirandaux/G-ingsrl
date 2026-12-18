@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import copytree
 from urllib.parse import urlencode, quote
 
+from progetti import PA, PROGETTI, SETTORI
 from grafici import consumi, fasce, temperatura
 from contenuti import DESTINATARI, METODO, PAGINE, RINNOVABILI, SERVIZI
 
@@ -164,6 +165,12 @@ def home():
     </section>'''
     return ''.join([
         hero,
+        """<ul class="inner totals" aria-label="G&amp;Ing in numeri">
+          <li><strong>700+</strong> Commesse dal 2022</li>
+          <li><strong>80</strong> Pratiche di prevenzione incendi</li>
+          <li><strong>45+</strong> Diagnosi energetiche</li>
+          <li><strong>10+</strong> Enti pubblici serviti</li>
+        </ul>""",
         section('Cosa facciamo', '<p>Consulenza e progettazione per nuove costruzioni e ristrutturazioni.</p>'
                 + cards(DESTINATARI, 'audiences')),
         home_services(),
@@ -174,7 +181,7 @@ def home():
                 + button('chi-siamo', 'Chi siamo')),
         section('Efficienza nella Pubblica Amministrazione',
                 '<p>Affianchiamo gli uffici tecnici nel controllo, nella rendicontazione e nel coordinamento degli interventi di miglioramento energetico.</p>'
-                + button('consulenza', 'Scopri la consulenza')),
+                + pa_button()),
         section('Diagnosi energetica', '<p>Analisi dei consumi per aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p>'
                 + button('diagnosi-energetica', 'Scopri la diagnosi energetica'), 'band'),
         cta(),
@@ -186,7 +193,7 @@ def diagnosi():
         intro('Diagnosi energetica', 'Comprendi i consumi e valuta le priorità di intervento.',
               button('contatti', 'Parliamo della tua diagnosi energetica')),
         section('A chi si rivolge',
-                '<p>La diagnosi si rivolge ad aziende, edifici del terziario, grandi edifici con uffici e Pubblica Amministrazione. Analizziamo consumi, impianti e modalità di funzionamento per orientare le scelte di intervento.</p>'),
+                '<p>La diagnosi si rivolge ad aziende, edifici del terziario, grandi edifici con uffici e Pubblica Amministrazione. Analizziamo consumi, impianti e modalità di funzionamento per orientare le scelte di intervento.</p>' + pa_button()),
         section('Come lavoriamo', cards(METODO, 'panels'), 'soft'),
         section('Cosa ricevi', cards([
             ('Quadro dei consumi e dei costi', 'Una lettura di come viene utilizzata l’energia e delle voci che incidono maggiormente.'),
@@ -204,9 +211,24 @@ def diagnosi():
     ])
 
 
+def pa_button():
+    return button(PA, 'Servizi per la Pubblica Amministrazione')
+
+
+def sector_chart():
+    maximum = max(value for _, value in SETTORI)
+    bars = ''.join(f'<li><span>{escape(label)}</span><i style="width:{value/maximum:.2%}"></i><b>{value}</b></li>'
+                   for label, value in SETTORI)
+    return section('Commesse per settore · 2022–2026',
+                   '<p>Il grafico riporta le sole commesse classificate per settore. Le 31 commesse di diagnosi energetica sono conteggiate per incarico. Il dato in homepage indica il numero di diagnosi.</p>'
+                   + f'<ul class="sectors">{bars}</ul>')
+
+
 def about():
     return ''.join([
-        intro('Chi siamo', 'Una società di consulenza e progettazione per la sostenibilità e la transizione energetica.',
+        intro('Chi siamo', 'G&amp;Ing è una società di ingegneria specializzata nell’efficienza energetica degli edifici e dei processi produttivi, nella progettazione degli impianti tecnologici e nella prevenzione incendi.',
+              '<p>Dal 2022 abbiamo gestito oltre 700 commesse, accompagnando i nostri clienti dall’analisi preliminare alla progettazione, fino alla direzione dei lavori e al collaudo.</p>'
+              '<p>Lavoriamo prevalentemente in Veneto, Trentino-Alto Adige e Lombardia.</p>'
               '<a class="button" href="#team">Conosci il team</a>'),
         section('Conosciamoci', cards([('Stefano Chilese', 'Esperto in gestione dell’energia.'),
                    ('Stefano Zerbato', 'Esperto in gestione dell’energia.')], 'panels'), section_id='team'),
@@ -215,6 +237,7 @@ def about():
             ('Coordinamento tecnico', 'Affianchiamo i committenti nello sviluppo dei progetti e nel controllo dei lavori.'),
             ('Competenze trasversali', 'Coinvolgiamo le competenze necessarie in base alle caratteristiche dell’incarico.'),
         ]), 'soft'),
+        sector_chart(),
         section('Progettazione green', '<p>Consideriamo fabbisogni, impianti e fonti rinnovabili per contenere l’impatto degli interventi.</p>'
                 + button('sostenibilita', 'Come lavoriamo')),
         cta(),
@@ -268,6 +291,46 @@ def residential_case():
     ])
 
 
+def project_links(slugs):
+    return '<div class="cards panels">' + ''.join(
+        f'<article data-sector="{escape(PROGETTI[key][0])}"><p>{escape(PROGETTI[key][0])}</p><h3>{link(key, PROGETTI[key][1])}</h3>'
+        f'<p>{escape(PROGETTI[key][2])}</p></article>' for key in slugs) + '</div>'
+
+
+def project_page(slug):
+    sector, title, lead, heading, body, second, detail, related = PROGETTI[slug]
+    action = pa_button() if related == PA else button(related, SERVIZI[related][0])
+    return ''.join([
+        intro(title, lead, '<a href="casi-studio.html#incarichi">← Tutti gli incarichi</a>'),
+        section(heading, f'<p>{body}</p>', 'soft'),
+        section(second, f'<p>{detail}</p>' + action),
+        cta(),
+    ])
+
+
+def public_sector():
+    return ''.join([
+        intro('Ingegneria per la Pubblica Amministrazione',
+              'Affianchiamo gli enti pubblici nella riqualificazione energetica e impiantistica del patrimonio immobiliare, dalla diagnosi degli edifici alla progettazione degli interventi, fino alla gestione delle pratiche di incentivazione.',
+              '<p>Abbiamo maturato esperienza su edifici scolastici, biblioteche, impianti sportivi ed edifici comunali.</p>'),
+        section('Supporto agli uffici tecnici', cards([
+            ('Diagnosi e certificazione', 'Analizziamo i consumi degli edifici e redigiamo attestati di prestazione energetica.'),
+            ('Progettazione e direzione lavori', 'Seguiamo la progettazione degli impianti e il coordinamento tecnico degli interventi.'),
+            ('Conto Termico', 'Assistiamo gli enti nella preparazione delle pratiche e nella prenotazione degli incentivi presso il GSE.'),
+        ], 'panels'), 'soft'),
+        section('Edifici comunali e scuole', project_links(k for k, v in PROGETTI.items() if v[-1] == PA)),
+        cta('Parliamo del tuo edificio pubblico'),
+    ])
+
+
+def portfolio():
+    options = ''.join(f'<option>{escape(v[0])}</option>' for v in PROGETTI.values())
+    return section('Altri incarichi',
+                   f'<label hidden id="sector-filter">Settore <select><option value="">Tutti i settori</option>{options}</select></label>'
+                   + project_links(PROGETTI) + pa_button()
+                   + '<script src="assets/settori.js" defer></script>', section_id='incarichi')
+
+
 def cases():
     return ''.join([
         intro('Risultati ottenuti', 'Ogni intervento parte da una domanda concreta. Dove si concentra il consumo di energia? Quali anomalie incidono sui costi? Quali investimenti conviene valutare?',
@@ -278,6 +341,7 @@ def cases():
         section('Efficientamento della centrale di aria compressa',
                 '<p><strong>36.344 kWh/anno</strong> di risparmio stimato per la sostituzione di due compressori in un sito produttivo. La diagnosi del 2024 ha valutato anche i costi e i tempi di ritorno dell’intervento.</p>'
                 + button('caso-diagnosi-industriale', 'Leggi il caso industriale'), 'soft'),
+        portfolio(),
         section('Domande frequenti', '''<div class="faq">
           <details><summary>A chi si rivolge la diagnosi energetica?</summary><p>Ad aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p></details>
           <details><summary>Quali informazioni sono utili per iniziare?</summary><p>Indica la località, il contesto dell’intervento, il servizio di interesse e l’obiettivo. Puoi aggiungere le informazioni che hai già a disposizione.</p></details>
@@ -353,7 +417,7 @@ def service(slug):
           <details><summary>Seguo un progetto per un ente pubblico</summary>
           <p>Affianchiamo gli uffici tecnici e il RUP nelle attività di valutazione, coordinamento e rendicontazione previste dall’incarico.</p></details>
         </div>"""))
-        sections.append(section('Per chi lavoriamo', cards(DESTINATARI, 'panels'), 'soft'))
+        sections.append(section('Per chi lavoriamo', cards(DESTINATARI, 'panels') + pa_button(), 'soft'))
     elif slug == 'progettazione':
         sections.append(section('Nuova costruzione o riqualificazione?', """
         <table class="comparison"><thead><tr><th>Nuova costruzione</th><th>Riqualificazione</th></tr></thead>
@@ -399,7 +463,7 @@ def service(slug):
           <p>In una delle campagne di monitoraggio analizzate, a ogni grado in più di temperatura media esterna corrispondevano circa 3,1 kWh di consumo elettrico giornaliero aggiuntivo.</p>'''
           + temperatura() + '<p>Mettere in relazione consumi, condizioni climatiche e modalità di utilizzo degli impianti permette di comprendere meglio le variazioni della domanda energetica e individuare eventuali inefficienze.</p>'
           + button('caso-residenziale', 'Leggi il caso residenziale')))
-        sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>', 'soft'))
+        sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>' + pa_button(), 'soft'))
     if slug == 'direzione-dei-lavori':
         sections.append(section('Documentare il cantiere', '<p>Le riprese aeree possono integrare la documentazione delle diverse fasi dei lavori.</p>'
                                 + button('rilievi-drone', 'Scopri i rilievi tramite drone'), 'soft'))
@@ -411,7 +475,11 @@ def write_page(slug, title, body):
     description = SERVIZI[slug][1] if slug in SERVIZI else (
         'Analisi dei consumi di edifici e siti produttivi per definire le priorità di intervento e stimare i risparmi.' if slug == 'diagnosi-energetica'
         else 'G&Ing. Consulenza, progettazione ed Energy Management per la transizione energetica.')
-    if slug == 'caso-residenziale':
+    if slug in PROGETTI:
+        description = PROGETTI[slug][2]
+    elif slug == PA:
+        description = 'Diagnosi energetiche, progettazione e incentivi per edifici comunali e scuole.'
+    elif slug == 'caso-residenziale':
         description = 'Due campagne di misura in un appartamento per distinguere il consumo di base da un carico ciclico anomalo.'
     elif slug == 'casi-studio':
         description = 'Consumi misurati in un appartamento e risparmio stimato per una centrale di aria compressa in un sito produttivo.'
@@ -443,6 +511,7 @@ def main():
     copytree(ROOT / 'assets', DIST / 'assets', dirs_exist_ok=True)
     write_page('', SITE, home())
     pages = {
+        PA: ('Ingegneria per la Pubblica Amministrazione', public_sector),
         'chi-siamo': ('Chi siamo', about),
         'sostenibilita': ('Sostenibilità', sustainability),
         'contatti': ('Contatti', contact),
@@ -451,6 +520,8 @@ def main():
         'caso-residenziale': ('Consumi elettrici anomali in un appartamento', residential_case),
         'caso-diagnosi-industriale': ('Diagnosi energetica in un sito produttivo', case_detail),
     }
+    for slug, project in PROGETTI.items():
+        write_page(slug, f'{project[1]} | {SITE}', project_page(slug))
     for slug, (title, render) in pages.items():
         write_page(slug, f'{title} | {SITE}', render())
     for slug, (title, _) in SERVIZI.items():
