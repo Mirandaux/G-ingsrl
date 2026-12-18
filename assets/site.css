@@ -487,3 +487,12 @@ header details[open] summary::after { transform: rotate(225deg); margin-bottom: 
   .daily-bars span { padding: 0; border: 0; }
   .daily-bars i { width: var(--v); height: .8rem; margin: 0; border-radius: 0 .2rem .2rem 0; }
 }
+
+.residential-data {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+}
+.residential-data > div { display: flex; flex-direction: column-reverse; justify-content: end; border-top: 1px solid var(--line); padding-top: .8rem; }
+.residential-data dd { margin: 0; font-size: clamp(1.55rem, 2vw, 2rem); color: var(--green); font-weight: 700; }

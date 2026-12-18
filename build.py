@@ -139,7 +139,7 @@ def home():
     featured_case = f'''<section class="home-case" aria-labelledby="home-case-title">
       <div class="inner">
         <div class="home-case-copy">
-          {link('casi-studio', 'Casi studio', 'case-index-link')}
+          {link('casi-studio', 'Risultati ottenuti', 'case-index-link')}
           <h2 id="home-case-title">Quanto si può risparmiare sull’aria compressa?</h2>
           <p class="home-case-number"><strong>36.344</strong> <span>kWh/anno</span></p>
           <p>Il risparmio stimato dalla diagnosi per la sostituzione di due compressori in un sito produttivo.</p>
@@ -194,6 +194,10 @@ def diagnosi():
             ('Valutazione degli interventi', 'Investimento, risparmio atteso e tempo di ritorno, con ipotesi e limiti della stima.'),
             ('Indicazioni sul monitoraggio', 'I dati da raccogliere per approfondire o seguire i consumi nel tempo.'),
         ], 'panels') + fasce()),
+        section('Quanto consumi anche quando tutto sembra spento?', '''
+          <p>Una parte dei consumi energetici può passare inosservata. Apparecchiature sempre alimentate, impianti che si attivano fuori orario e regolazioni inefficienti possono incidere significativamente sulla bolletta.</p>
+          <p>Attraverso campagne di misura e analisi delle curve di carico individuiamo questi comportamenti e definiamo le verifiche più utili per intervenire.</p>'''
+          + button('caso-residenziale', 'Leggi il caso residenziale'), 'soft'),
         section('Un esempio industriale', '<p>Scopri come si passa dai dati di consumo alla valutazione tecnico-economica di un possibile intervento.</p>'
                 + button('caso-diagnosi-industriale', 'Leggi l’esempio'), 'band'),
         cta('Parliamo della tua diagnosi energetica'),
@@ -245,13 +249,35 @@ def contact():
     </div></section>'''
 
 
+def residential_case():
+    return ''.join([
+        intro('Perché un appartamento consuma così tanta energia?',
+              'Un appartamento presenta consumi elettrici particolarmente elevati. Per comprenderne le cause abbiamo analizzato l’andamento della potenza assorbita, confrontando due campagne di misura effettuate in estate e in autunno.',
+              link('casi-studio', '← Torna ai risultati ottenuti')),
+        section('I risultati dell’analisi', """
+          <dl class="residential-data">
+            <div><dt>Consumo totale dal 6 al 20 novembre 2026</dt><dd>567,2 kWh</dd></div>
+            <div><dt>Consumo medio nelle 13 giornate complete</dt><dd>40,4 kWh/giorno</dd></div>
+            <div><dt>Assorbimento notturno tipico in assenza del carico ciclico</dt><dd>0,81 kW</dd></div>
+            <div><dt>Potenza associata al carico ciclico anomalo</dt><dd>1,88 kW</dd></div>
+          </dl>""" + consumi(), 'soft'),
+        section('Le indicazioni emerse', """
+          <p>L’analisi ha permesso di distinguere un assorbimento permanente da un carico che si attiva ripetutamente durante la giornata e la notte. Il confronto con le temperature esterne ha inoltre evidenziato comportamenti differenti tra estate e autunno, consentendo di indirizzare le verifiche sugli impianti e sulle apparecchiature.</p>"""
+          + button('energy-management', 'Consumi e temperatura esterna')),
+        cta('Parliamo della tua diagnosi energetica'),
+    ])
+
+
 def cases():
     return ''.join([
-        intro('Casi studio', 'Esempi del nostro metodo di lavoro, dall’analisi dei consumi alla valutazione delle opportunità.'),
-        '<div class="inner">' + consumi() + '</div>',
-        section('Diagnosi energetica in un sito produttivo',
-                '<p>Come una diagnosi del 2024 ha individuato nella centrale di aria compressa un’opportunità di risparmio e ha stimato costi e tempi di ritorno dell’intervento.</p>'
-                + button('caso-diagnosi-industriale', 'Leggi il caso studio'), 'soft'),
+        intro('Risultati ottenuti', 'Ogni intervento parte da una domanda concreta. Dove si concentra il consumo di energia? Quali anomalie incidono sui costi? Quali investimenti conviene valutare?',
+              '<p>Attraverso misurazioni e analisi energetiche aiutiamo aziende e privati a individuare le opportunità di miglioramento e a prendere decisioni consapevoli.</p>'),
+        section('Individuazione di consumi anomali in un appartamento',
+                '<p><strong>40,4 kWh/giorno</strong> di consumo medio misurato nelle 13 giornate complete di monitoraggio.</p>'
+                + consumi() + button('caso-residenziale', 'Leggi il caso residenziale')),
+        section('Efficientamento della centrale di aria compressa',
+                '<p><strong>36.344 kWh/anno</strong> di risparmio stimato per la sostituzione di due compressori in un sito produttivo. La diagnosi del 2024 ha valutato anche i costi e i tempi di ritorno dell’intervento.</p>'
+                + button('caso-diagnosi-industriale', 'Leggi il caso industriale'), 'soft'),
         section('Domande frequenti', '''<div class="faq">
           <details><summary>A chi si rivolge la diagnosi energetica?</summary><p>Ad aziende, terziario, grandi edifici con uffici e Pubblica Amministrazione.</p></details>
           <details><summary>Quali informazioni sono utili per iniziare?</summary><p>Indica la località, il contesto dell’intervento, il servizio di interesse e l’obiettivo. Puoi aggiungere le informazioni che hai già a disposizione.</p></details>
@@ -265,7 +291,7 @@ def case_detail():
     return ''.join([
         intro('Diagnosi energetica in un sito produttivo',
               'Dalle curve di carico alla valutazione di un intervento sulla centrale di aria compressa.',
-              link('casi-studio', '← Torna ai casi studio')),
+              link('casi-studio', '← Torna ai risultati ottenuti')),
         section('Il contesto', """
           <p>Nel 2024 un sito produttivo ha svolto una diagnosi energetica volontaria per capire dove si concentravano i consumi e quali interventi meritavano un approfondimento. L’analisi ha utilizzato i dati di consumo 2021–2023 e ha preso il 2023 come anno di riferimento per la valutazione.</p>
         """),
@@ -369,7 +395,10 @@ def service(slug):
             sections.append(section(heading, cards(items, 'panels')))
     if slug == 'energy-management':
         entries = ''.join(f'<details><summary>{escape(name)}</summary><p>{escape(body)}</p></details>' for name, body in RINNOVABILI)
-        sections.append('<div class="inner">' + temperatura() + '</div>')
+        sections.append(section('Come cambia il consumo al variare della temperatura?', '''
+          <p>In una delle campagne di monitoraggio analizzate, a ogni grado in più di temperatura media esterna corrispondevano circa 3,1 kWh di consumo elettrico giornaliero aggiuntivo.</p>'''
+          + temperatura() + '<p>Mettere in relazione consumi, condizioni climatiche e modalità di utilizzo degli impianti permette di comprendere meglio le variazioni della domanda energetica e individuare eventuali inefficienze.</p>'
+          + button('caso-residenziale', 'Leggi il caso residenziale')))
         sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>', 'soft'))
     if slug == 'direzione-dei-lavori':
         sections.append(section('Documentare il cantiere', '<p>Le riprese aeree possono integrare la documentazione delle diverse fasi dei lavori.</p>'
@@ -382,6 +411,10 @@ def write_page(slug, title, body):
     description = SERVIZI[slug][1] if slug in SERVIZI else (
         'Analisi dei consumi di edifici e siti produttivi per definire le priorità di intervento e stimare i risparmi.' if slug == 'diagnosi-energetica'
         else 'G&Ing. Consulenza, progettazione ed Energy Management per la transizione energetica.')
+    if slug == 'caso-residenziale':
+        description = 'Due campagne di misura in un appartamento per distinguere il consumo di base da un carico ciclico anomalo.'
+    elif slug == 'casi-studio':
+        description = 'Consumi misurati in un appartamento e risparmio stimato per una centrale di aria compressa in un sito produttivo.'
     doc = f'''<!doctype html>
 <html lang="it">
 <head>
@@ -414,7 +447,8 @@ def main():
         'sostenibilita': ('Sostenibilità', sustainability),
         'contatti': ('Contatti', contact),
         'diagnosi-energetica': ('Diagnosi energetica', diagnosi),
-        'casi-studio': ('Casi studio', cases),
+        'casi-studio': ('Risultati ottenuti', cases),
+        'caso-residenziale': ('Consumi elettrici anomali in un appartamento', residential_case),
         'caso-diagnosi-industriale': ('Diagnosi energetica in un sito produttivo', case_detail),
     }
     for slug, (title, render) in pages.items():
