@@ -5,6 +5,7 @@ from pathlib import Path
 from shutil import copytree
 from urllib.parse import urlencode, quote
 
+from grafici import consumi, fasce, temperatura
 from contenuti import DESTINATARI, METODO, PAGINE, RINNOVABILI, SERVIZI
 
 ROOT = Path(__file__).resolve().parent
@@ -192,7 +193,7 @@ def diagnosi():
             ('Grafici e indicatori', 'Andamenti, distribuzione dei consumi e relazioni con l’attività svolta.'),
             ('Valutazione degli interventi', 'Investimento, risparmio atteso e tempo di ritorno, con ipotesi e limiti della stima.'),
             ('Indicazioni sul monitoraggio', 'I dati da raccogliere per approfondire o seguire i consumi nel tempo.'),
-        ], 'panels')),
+        ], 'panels') + fasce()),
         section('Un esempio industriale', '<p>Scopri come si passa dai dati di consumo alla valutazione tecnico-economica di un possibile intervento.</p>'
                 + button('caso-diagnosi-industriale', 'Leggi l’esempio'), 'band'),
         cta('Parliamo della tua diagnosi energetica'),
@@ -247,6 +248,7 @@ def contact():
 def cases():
     return ''.join([
         intro('Casi studio', 'Esempi del nostro metodo di lavoro, dall’analisi dei consumi alla valutazione delle opportunità.'),
+        '<div class="inner">' + consumi() + '</div>',
         section('Diagnosi energetica in un sito produttivo',
                 '<p>Come una diagnosi del 2024 ha individuato nella centrale di aria compressa un’opportunità di risparmio e ha stimato costi e tempi di ritorno dell’intervento.</p>'
                 + button('caso-diagnosi-industriale', 'Leggi il caso studio'), 'soft'),
@@ -367,6 +369,7 @@ def service(slug):
             sections.append(section(heading, cards(items, 'panels')))
     if slug == 'energy-management':
         entries = ''.join(f'<details><summary>{escape(name)}</summary><p>{escape(body)}</p></details>' for name, body in RINNOVABILI)
+        sections.append('<div class="inner">' + temperatura() + '</div>')
         sections.append(section('Energia rinnovabile', f'<div class="faq">{entries}</div>', 'soft'))
     if slug == 'direzione-dei-lavori':
         sections.append(section('Documentare il cantiere', '<p>Le riprese aeree possono integrare la documentazione delle diverse fasi dei lavori.</p>'

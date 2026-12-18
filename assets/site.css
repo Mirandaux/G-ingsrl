@@ -446,3 +446,44 @@ header details[open] summary::after { transform: rotate(225deg); margin-bottom: 
   .mobile-dialog[open] { animation: rise .2s ease-out; }
   @keyframes rise { from { transform: translateY(1.5rem); opacity: 0; } }
 }
+
+.energy-chart {
+  margin: 2rem auto 3rem;
+  padding: clamp(1rem, 3vw, 2.5rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.energy-chart figcaption { font-size: clamp(1.2rem, 2vw, 1.65rem); font-weight: 700; line-height: 1.3; }
+.energy-chart small { display: block; font-size: .95rem; margin-top: .5rem; font-weight: 400; }
+.daily-bars {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: .4rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: .9rem;
+}
+.daily-bars li { display: flex; flex-direction: column-reverse; text-align: center; height: 17rem; }
+.daily-bars i { height: var(--v); background: var(--teal); margin: .25rem auto 0; width: 70%; border-radius: .3rem .3rem 0 0; }
+.daily-bars span { border-top: 1px solid var(--line); padding-top: .4rem; }
+.tariffs { display: grid; grid-template-columns: 38fr 24fr 38fr; margin-top: 2rem; }
+.tariffs span { background: var(--forest); color: var(--paper); text-align: center; padding: 1rem 0; }
+.tariffs span:nth-child(2) { background: var(--lime); color: var(--forest); }
+.tariffs span:last-child { background: var(--teal); }
+.tariffs b { display: block; font-size: clamp(1.15rem, 3vw, 2rem); }
+.climate { max-width: 48rem; }
+.climate svg { display: block; width: 100%; max-width: 36rem; margin: 1rem auto; fill: var(--ink); font-size: 13px; }
+.climate circle { fill: var(--green); stroke: var(--paper); stroke-width: 1; }
+.climate details { padding-top: 1rem; border-top: 1px solid var(--line); }
+.climate table { width: 100%; text-align: right; }
+.climate th:first-child { text-align: left; }
+@media (max-width: 760px) {
+  .daily-bars { grid-template-columns: 1fr; margin-top: 1rem; }
+  .daily-bars li { display: grid; grid-template-columns: 2ch 1fr 4ch; align-items: center; gap: .8rem; height: auto; }
+  .daily-bars span { padding: 0; border: 0; }
+  .daily-bars i { width: var(--v); height: .8rem; margin: 0; border-radius: 0 .2rem .2rem 0; }
+}
