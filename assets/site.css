@@ -496,3 +496,30 @@ header details[open] summary::after { transform: rotate(225deg); margin-bottom: 
 }
 .residential-data > div { display: flex; flex-direction: column-reverse; justify-content: end; border-top: 1px solid var(--line); padding-top: .8rem; }
 .residential-data dd { margin: 0; font-size: clamp(1.55rem, 2vw, 2rem); color: var(--green); font-weight: 700; }
+
+/* Extend the home background behind the floating desktop navigation. */
+@media (min-width: 821px) {
+  body:has(.hero) header.shell { height: 0; margin-block: 0; }
+  .hero-copy { padding-top: calc(6rem + 4svh); }
+}
+.totals, .sectors { list-style: none; padding: 0; font-variant-numeric: tabular-nums; }
+.totals {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem; margin-block: 0; padding-block: 2rem;
+  border-bottom: 1px solid var(--line); line-height: 1.35;
+}
+.totals strong { display: block; font-size: clamp(2.1rem, 4vw, 4rem); color: var(--green); letter-spacing: -.05em; }
+.sectors { margin: 2rem 0 0; }
+.sectors li { display: grid; grid-template-columns: minmax(17rem, 32%) 1fr 3ch; align-items: center; gap: 1rem; padding: .35rem 0; }
+.sectors i { background: var(--teal); height: .8rem; border-radius: 0 .4rem .4rem 0; }
+.sectors b { text-align: right; }
+#sector-filter select { margin-top: 1.4rem; max-width: 100%; padding: .65rem; font: inherit; color: var(--green); background: var(--paper); border: 1px solid var(--line); border-radius: .5rem; }
+#incarichi .cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); }
+.panels article { padding-top: 1.2rem; border-top: 1px solid var(--line); }
+.panels article p:first-child { margin: 0 0 .7rem; font-size: .9rem; }
+.panels article h3 { line-height: 1.35; }
+@media (max-width: 760px) {
+  .totals { grid-template-columns: repeat(2, 1fr); font-size: .94rem; }
+  .sectors li { grid-template-columns: 1fr 3ch; gap: .35rem; padding-block: .6rem; }
+  .sectors i { grid-row: 2; }
+}
